@@ -1,0 +1,71 @@
+# ann-middleware
+
+`ann-middleware` is a versioned adapter layer for heterogeneous approximate
+nearest-neighbor libraries. It keeps lifecycle, IDs, distance semantics and
+artifact metadata consistent while preserving backend-specific capabilities and
+parameters.
+
+The repository is an early implementation. The working vertical slice currently
+contains:
+
+- a C++20 public model and index interface;
+- a stable C plugin ABI that does not pass STL objects or C++ exceptions;
+- runtime plugin discovery and implementation routing;
+- a thread-safe in-process index manager;
+- an exact float32 backend used as the correctness oracle;
+- contract tests for build, search, IDs, mutation and persistence;
+- opt-in build entry points for hnswlib and Faiss adapters.
+
+## Distance contract
+
+All returned distances use smaller-is-closer semantics:
+
+| Public metric | Value |
+|---|---|
+| `kL2Squared` | `sum((x-y)^2)` |
+| `kCosineDistance` | `1 - cosine(x, y)` |
+| `kNegativeInnerProduct` | `-dot(x, y)` |
+
+The MVP supports dense `float32` inputs. Zero vectors are rejected for cosine
+distance so backends cannot silently diverge on normalization behavior.
+
+## Build and test
+
+```bash
+cmake --preset dev
+cmake --build --preset dev -j
+ctest --preset dev
+./build/dev/ann_quickstart ./build/dev/libann_exact.so
+```
+
+External adapters are disabled by default and never download dependencies during
+configuration. Enable them only after providing a reviewed local dependency:
+
+```bash
+cmake -S . -B build/hnsw \
+  -DANN_BUILD_HNSWLIB=ON \
+  -DANN_HNSWLIB_ROOT=/opt/hnswlib
+
+cmake -S . -B build/faiss \
+  -DANN_BUILD_FAISS=ON \
+  -DANN_FAISS_ROOT=/opt/faiss
+```
+
+The current Faiss pin requires CMake 3.24 or newer to build Faiss itself.
+`ANN_FAISS_ROOT` must point to an installed Faiss prefix containing its CMake
+package configuration.
+
+## Design boundaries
+
+- `algorithm` identifies the index design, such as `HNSW` or `IVF_PQ`.
+- `implementation` identifies the provider, such as `hnswlib` or `faiss`.
+- Unsupported operations return `kUnsupported`; adapters do not silently emulate
+  native filtering, updates or persistence.
+- Algorithm-specific settings remain namespaced string parameters. A future
+  tuning service will map quality profiles to those settings.
+- Python, Rust and CUDA backends will run in isolated workers but implement the
+  same logical protocol.
+
+See [docs/architecture.md](docs/architecture.md) for the implementation roadmap.
+The current provider/algorithm mapping and parameter names are documented in
+[docs/backends.md](docs/backends.md).

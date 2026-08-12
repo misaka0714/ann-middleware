@@ -1,0 +1,36 @@
+schema_version: 1
+
+# Dependency downloads are deliberately opt-in. Implemented adapters are pinned
+# to commits; planned adapters still need a reviewed pin before they are enabled.
+dependencies:
+  nmslib:
+    repository: https://github.com/nmslib/nmslib.git
+    ref: v2.1.2
+  hnswlib:
+    repository: https://github.com/nmslib/hnswlib.git
+    ref: 3f3429661187e4c24a490a0f148fc6bc89042b3d
+    tag: v0.8.0
+  diskann3:
+    repository: https://github.com/microsoft/DiskANN.git
+    ref: main
+    integration: rust-worker
+  pynndescent:
+    repository: https://github.com/lmcinnes/pynndescent.git
+    ref: 0.5.13
+    integration: python-worker
+  nsg:
+    repository: https://github.com/ZJULearning/nsg.git
+    ref: master
+    required_cpu_features: [avx2]
+  faiss:
+    repository: https://github.com/facebookresearch/faiss.git
+    ref: 5622e93733b64b2e033362dbdfda019b2ab33ef0
+    tag: v1.14.1
+  cuvs_rabitq:
+    repository: https://github.com/Stardust-SJF/cuvs_rabitq.git
+    ref: cuvs_ivf_rabitq
+    integration: cuda-worker
+    stability: experimental
+  falconn:
+    repository: https://github.com/FALCONN-LIB/FALCONN.git
+    ref: master
