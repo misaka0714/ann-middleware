@@ -21,8 +21,8 @@ capability until its contract test passes.
 
 1. Implemented: hnswlib `HNSW` with L2, cosine and inner product.
 2. Implemented: Faiss `IVF_FLAT`, `IVF_PQ`, and composed `OPQ_IVF_PQ`.
-3. Next: NMSLIB `sw-graph` for NSW.
-4. NSG and FALCONN as static-index plugins.
+3. Implemented: NMSLIB `sw-graph` for static NSW.
+4. Next: NSG and FALCONN as static-index plugins.
 5. PyNNDescent as an isolated Python worker.
 6. DiskANN3 as a Rust worker using its `DataProvider` abstraction.
 7. IVF-RaBitQ as an experimental CUDA worker pinned to its dedicated fork branch.

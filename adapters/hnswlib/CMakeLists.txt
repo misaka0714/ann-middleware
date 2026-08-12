@@ -8,7 +8,9 @@ endif()
 
 add_library(ann_hnswlib_backend STATIC hnswlib_index.cpp)
 target_include_directories(ann_hnswlib_backend
-  PUBLIC ${PROJECT_SOURCE_DIR}/include ${ANN_HNSWLIB_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+  PUBLIC ${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(ann_hnswlib_backend SYSTEM
+  PUBLIC ${ANN_HNSWLIB_INCLUDE_DIR})
 target_link_libraries(ann_hnswlib_backend PUBLIC ann::core)
 target_compile_options(ann_hnswlib_backend PRIVATE -Wall -Wextra -Wpedantic)
 
@@ -18,7 +20,7 @@ set_target_properties(ann_plugin_hnswlib PROPERTIES
   CXX_VISIBILITY_PRESET hidden
   VISIBILITY_INLINES_HIDDEN YES)
 target_include_directories(ann_plugin_hnswlib
-  PRIVATE ${PROJECT_SOURCE_DIR}/include ${ANN_HNSWLIB_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+  PRIVATE ${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ann_plugin_hnswlib PRIVATE ann_hnswlib_backend ann::core)
 
 if(ANN_BUILD_TESTS)

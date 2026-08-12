@@ -6,6 +6,7 @@ option(ANN_BUILD_TESTS "Build contract tests" ON)
 option(ANN_BUILD_EXAMPLES "Build examples" ON)
 option(ANN_BUILD_HNSWLIB "Build the hnswlib plugin" OFF)
 option(ANN_BUILD_FAISS "Build the Faiss plugin" OFF)
+option(ANN_BUILD_NMSLIB "Build the NMSLIB NSW plugin" OFF)
 
 if(ANN_BUILD_TESTS)
   enable_testing()
@@ -53,6 +54,10 @@ endif()
 
 if(ANN_BUILD_FAISS)
   add_subdirectory(adapters/faiss)
+endif()
+
+if(ANN_BUILD_NMSLIB)
+  add_subdirectory(adapters/nmslib)
 endif()
 
 if(ANN_BUILD_EXAMPLES)

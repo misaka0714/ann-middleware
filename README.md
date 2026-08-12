@@ -14,7 +14,8 @@ contains:
 - a thread-safe in-process index manager;
 - an exact float32 backend used as the correctness oracle;
 - contract tests for build, search, IDs, mutation and persistence;
-- opt-in build entry points for hnswlib and Faiss adapters.
+- working adapters for NMSLIB NSW, hnswlib HNSW and the Faiss IVF family;
+- opt-in external dependency builds with exact upstream commit pins.
 
 ## Distance contract
 
@@ -49,11 +50,18 @@ cmake -S . -B build/hnsw \
 cmake -S . -B build/faiss \
   -DANN_BUILD_FAISS=ON \
   -DANN_FAISS_ROOT=/opt/faiss
+
+cmake -S . -B build/nmslib \
+  -DANN_BUILD_NMSLIB=ON \
+  -DANN_NMSLIB_ROOT=/opt/nmslib
 ```
 
 The current Faiss pin requires CMake 3.24 or newer to build Faiss itself.
 `ANN_FAISS_ROOT` must point to an installed Faiss prefix containing its CMake
 package configuration.
+
+`ANN_NMSLIB_ROOT` may point either to an installed NMSLIB prefix or to a
+checkout whose library has been built under `similarity_search/release`.
 
 ## Design boundaries
 

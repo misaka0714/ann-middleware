@@ -11,7 +11,7 @@ lets another provider be introduced without changing callers.
 | IVF-Flat | `IVF_FLAT` | `faiss` | in-process C++ | implemented |
 | IVF-PQ | `IVF_PQ` | `faiss` | in-process C++ | implemented |
 | OPQ + IVF-PQ | `OPQ_IVF_PQ` | `faiss` | in-process C++ | implemented |
-| NSW | `NSW` | `nmslib` | in-process C++ | planned |
+| NSW | `NSW` | `nmslib` | in-process C++ | implemented |
 | DiskANN | `DISKANN` | `diskann3` | isolated Rust worker | planned |
 | NN-Descent | `NN_DESCENT` | `pynndescent` | isolated Python worker | planned |
 | NSG | `NSG` | `nsg` | in-process C++ | planned |
@@ -19,6 +19,20 @@ lets another provider be introduced without changing callers.
 | LSH | `LSH` | `falconn` | in-process C++ | planned |
 
 ## Implemented parameters
+
+### NMSLIB / NSW
+
+The adapter uses NMSLIB's `sw-graph` method. Build parameters are `NN` (default
+10), `efConstruction` (defaults to `NN`), `indexThreadQty` (hardware thread
+count), `efSearch` (defaults to `NN`), and `algoType` (`old` or `v1merge`). A
+query can override `efSearch` and `algoType`.
+
+NMSLIB has 32-bit internal object IDs, so the adapter assigns dense internal
+IDs and keeps caller-provided 64-bit IDs in a checked mapping. NSW is exposed as
+a static index: build, search, save, and load are supported; add, update, and
+delete deliberately return `kUnsupported`. The `.annmeta` sidecar contains the
+vectors and external IDs required to reconstruct the dataset before NMSLIB
+loads its native graph file.
 
 ### hnswlib / HNSW
 
@@ -42,7 +56,7 @@ algorithm, IDs, deletion state, and record counts.
 
 ## Next adapter boundary
 
-The next in-process plugin should be NMSLIB NSW because it can reuse the C ABI,
-ID rules, metric conversion, artifact checks, and contract-test harness already
-exercised by HNSW. Python, Rust, and CUDA integrations should use a separate
-worker protocol rather than loading their runtimes into `ann_core`.
+The next in-process plugin should cover the static NSG backend and reuse the C
+ABI, ID rules, metric conversion, artifact checks, and contract-test harness.
+Python, Rust, and CUDA integrations should use a separate worker protocol rather
+than loading their runtimes into `ann_core`.

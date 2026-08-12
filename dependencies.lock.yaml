@@ -5,7 +5,8 @@ schema_version: 1
 dependencies:
   nmslib:
     repository: https://github.com/nmslib/nmslib.git
-    ref: v2.1.2
+    ref: 0b4b0362edd75731f6284fa5f5e628ec20d11064
+    tag: v2.1.1
   hnswlib:
     repository: https://github.com/nmslib/hnswlib.git
     ref: 3f3429661187e4c24a490a0f148fc6bc89042b3d
