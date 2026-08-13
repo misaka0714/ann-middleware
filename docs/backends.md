@@ -14,7 +14,7 @@ lets another provider be introduced without changing callers.
 | NSW | `NSW` | `nmslib` | in-process C++ | implemented |
 | DiskANN | `DISKANN` | `diskann3` | isolated Rust worker | planned |
 | NN-Descent | `NN_DESCENT` | `pynndescent` | isolated Python worker | planned |
-| NSG | `NSG` | `nsg` | in-process C++ | planned |
+| NSG | `NSG` | `nsg` | in-process C++ | implemented |
 | IVF-RaBitQ | `IVF_RABITQ` | `cuvs_rabitq` | isolated CUDA worker | planned/experimental |
 | LSH | `LSH` | `falconn` | in-process C++ | planned |
 
@@ -33,6 +33,32 @@ a static index: build, search, save, and load are supported; add, update, and
 delete deliberately return `kUnsupported`. The `.annmeta` sidecar contains the
 vectors and external IDs required to reconstruct the dataset before NMSLIB
 loads its native graph file.
+
+### ZJULearning / NSG
+
+Build parameters are `L` (default min(40, row count)), `R` (default
+min(32, row count - 1)), `C` (default max(500, `R`)), and `L_search` (defaults
+to `L`).
+A query can override `L_search`. Upstream NSG consumes a fixed-degree dense-ID
+kNN graph, so callers can provide `knn_graph_path`. Without one, the adapter
+creates an exact O(n^2) graph using `knn_k`; this correctness-oriented fallback
+is limited to 10,000 rows by default through `exact_knn_max_rows`.
+External graph node IDs must be zero-based input row positions; for cosine
+indexes, the graph must reflect cosine similarity (equivalently, squared L2 on
+normalized vectors).
+
+The upstream implementation routes every declared metric through squared L2.
+The adapter therefore exposes native squared L2 plus cosine distance by
+normalizing vectors before build/search; negative inner product is deliberately
+not advertised. Dimensions are zero-padded to a multiple of eight for upstream
+AVX correctness. Searches are serialized because upstream uses process-global
+`rand()` state.
+
+NSG is static and maps dense 32-bit internal nodes to explicit 64-bit external
+IDs. Persistence consists of the native NSG graph and an `.annmeta` sidecar with
+the prepared vectors, ID map, defaults, and a native-file fingerprint. Both the
+input kNN graph and a native graph are structurally validated before unsafe
+upstream readers receive them.
 
 ### hnswlib / HNSW
 
@@ -56,7 +82,7 @@ algorithm, IDs, deletion state, and record counts.
 
 ## Next adapter boundary
 
-The next in-process plugin should cover the static NSG backend and reuse the C
-ABI, ID rules, metric conversion, artifact checks, and contract-test harness.
-Python, Rust, and CUDA integrations should use a separate worker protocol rather
-than loading their runtimes into `ann_core`.
+The next in-process plugin should cover static FALCONN LSH and reuse the C ABI,
+ID rules, metric conversion, artifact checks, and contract-test harness. Python,
+Rust, and CUDA integrations should use a separate worker protocol rather than
+loading their runtimes into `ann_core`.

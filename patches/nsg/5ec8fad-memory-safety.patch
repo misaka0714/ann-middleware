@@ -1,0 +1,14 @@
+diff --git a/src/index_nsg.cpp b/src/index_nsg.cpp
+index 2fd5cf9..210433b 100644
+--- a/src/index_nsg.cpp
++++ b/src/index_nsg.cpp
+@@ -238,3 +238,3 @@ void IndexNSG::init_graph(const Parameters &parameters) {
+   ep_ = tmp[0].id;
+-  delete center;
++  delete[] center;
+ }
+@@ -438,3 +438,3 @@ void IndexNSG::Build(size_t n, const float *data, const Parameters &parameters)
+   has_built = true;
+-  delete cut_graph_;
++  delete[] cut_graph_;
+ }

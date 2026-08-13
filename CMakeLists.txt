@@ -7,6 +7,7 @@ option(ANN_BUILD_EXAMPLES "Build examples" ON)
 option(ANN_BUILD_HNSWLIB "Build the hnswlib plugin" OFF)
 option(ANN_BUILD_FAISS "Build the Faiss plugin" OFF)
 option(ANN_BUILD_NMSLIB "Build the NMSLIB NSW plugin" OFF)
+option(ANN_BUILD_NSG "Build the ZJULearning NSG plugin" OFF)
 
 if(ANN_BUILD_TESTS)
   enable_testing()
@@ -58,6 +59,10 @@ endif()
 
 if(ANN_BUILD_NMSLIB)
   add_subdirectory(adapters/nmslib)
+endif()
+
+if(ANN_BUILD_NSG)
+  add_subdirectory(adapters/nsg)
 endif()
 
 if(ANN_BUILD_EXAMPLES)

@@ -14,7 +14,8 @@ contains:
 - a thread-safe in-process index manager;
 - an exact float32 backend used as the correctness oracle;
 - contract tests for build, search, IDs, mutation and persistence;
-- working adapters for NMSLIB NSW, hnswlib HNSW and the Faiss IVF family;
+- working adapters for NMSLIB NSW, hnswlib HNSW, ZJULearning NSG and the
+  Faiss IVF family;
 - opt-in external dependency builds with exact upstream commit pins.
 
 ## Distance contract
@@ -54,6 +55,18 @@ cmake -S . -B build/faiss \
 cmake -S . -B build/nmslib \
   -DANN_BUILD_NMSLIB=ON \
   -DANN_NMSLIB_ROOT=/opt/nmslib
+
+git -C /opt/nsg apply \
+  /path/to/ann-middleware/patches/nsg/5ec8fad-memory-safety.patch
+cmake -S /opt/nsg -B /opt/nsg/build/ann-release \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+  -DCMAKE_CXX_FLAGS=-I/opt/boost/include
+cmake --build /opt/nsg/build/ann-release --target efanna2e_s -j
+cmake -S . -B build/nsg \
+  -DANN_BUILD_NSG=ON \
+  -DANN_NSG_ROOT=/opt/nsg \
+  -DANN_NSG_BOOST_ROOT=/opt/boost
 ```
 
 The current Faiss pin requires CMake 3.24 or newer to build Faiss itself.
@@ -62,6 +75,11 @@ package configuration.
 
 `ANN_NMSLIB_ROOT` may point either to an installed NMSLIB prefix or to a
 checkout whose library has been built under `similarity_search/release`.
+
+`ANN_NSG_ROOT` must use the exact commit in `dependencies.lock.yaml`, have the
+version-specific patch applied, and contain a position-independent
+`libefanna2e_s`. NSG also requires Boost headers and an AVX2-capable x86 CPU,
+as required by upstream.
 
 ## Design boundaries
 

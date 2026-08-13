@@ -21,8 +21,10 @@ dependencies:
     integration: python-worker
   nsg:
     repository: https://github.com/ZJULearning/nsg.git
-    ref: master
+    ref: 5ec8fadf6af71b6b48a486bbaa28c8b7cae34275
     required_cpu_features: [avx2]
+    patches:
+      - patches/nsg/5ec8fad-memory-safety.patch
   faiss:
     repository: https://github.com/facebookresearch/faiss.git
     ref: 5622e93733b64b2e033362dbdfda019b2ab33ef0

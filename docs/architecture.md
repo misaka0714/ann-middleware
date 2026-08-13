@@ -22,10 +22,11 @@ capability until its contract test passes.
 1. Implemented: hnswlib `HNSW` with L2, cosine and inner product.
 2. Implemented: Faiss `IVF_FLAT`, `IVF_PQ`, and composed `OPQ_IVF_PQ`.
 3. Implemented: NMSLIB `sw-graph` for static NSW.
-4. Next: NSG and FALCONN as static-index plugins.
-5. PyNNDescent as an isolated Python worker.
-6. DiskANN3 as a Rust worker using its `DataProvider` abstraction.
-7. IVF-RaBitQ as an experimental CUDA worker pinned to its dedicated fork branch.
+4. Implemented: ZJULearning NSG as a static-index plugin.
+5. Next: FALCONN LSH as a static-index plugin.
+6. PyNNDescent as an isolated Python worker.
+7. DiskANN3 as a Rust worker using its `DataProvider` abstraction.
+8. IVF-RaBitQ as an experimental CUDA worker pinned to its dedicated fork branch.
 
 ## Artifact layout
 
