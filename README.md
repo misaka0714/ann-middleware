@@ -14,8 +14,8 @@ contains:
 - a thread-safe in-process index manager;
 - an exact float32 backend used as the correctness oracle;
 - contract tests for build, search, IDs, mutation and persistence;
-- working adapters for NMSLIB NSW, hnswlib HNSW, ZJULearning NSG, FALCONN LSH
-  and the Faiss IVF family;
+- working adapters for NMSLIB NSW, hnswlib HNSW, ZJULearning NSG, FALCONN
+  LSH, PyNNDescent NN-Descent, and the Faiss IVF family;
 - opt-in external dependency builds with exact upstream commit pins.
 
 ## Distance contract
@@ -71,6 +71,10 @@ cmake -S . -B build/nsg \
 cmake -S . -B build/falconn \
   -DANN_BUILD_FALCONN=ON \
   -DANN_FALCONN_ROOT=/opt/falconn
+
+cmake -S . -B build/pynndescent \
+  -DANN_BUILD_PYNNDESCENT=ON \
+  -DANN_PYNNDESCENT_PYTHON_EXECUTABLE=/opt/pynndescent/bin/python
 ```
 
 The current Faiss pin requires CMake 3.24 or newer to build Faiss itself.
@@ -88,6 +92,11 @@ as required by upstream.
 FALCONN is header-only. `ANN_FALCONN_ROOT` must point to the exact checkout in
 `dependencies.lock.yaml`, including its vendored Eigen and simple-serializer
 headers.
+
+The PyNNDescent interpreter must contain exactly `pynndescent==0.5.13` and its
+NumPy, SciPy, scikit-learn, Numba, llvmlite, and joblib dependencies. The
+adapter starts a long-lived isolated Python process; Python and Numba are never
+loaded into the C++ host process.
 
 ## Design boundaries
 

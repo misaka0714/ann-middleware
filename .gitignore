@@ -8,3 +8,5 @@ compile_commands.json
 *.a
 *.o
 *.index
+__pycache__/
+*.pyc

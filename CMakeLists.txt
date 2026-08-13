@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.20)
 
 project(ann_middleware VERSION 0.1.0 LANGUAGES CXX)
 
+find_package(Threads REQUIRED)
+
 option(ANN_BUILD_TESTS "Build contract tests" ON)
 option(ANN_BUILD_EXAMPLES "Build examples" ON)
 option(ANN_BUILD_HNSWLIB "Build the hnswlib plugin" OFF)
@@ -9,6 +11,7 @@ option(ANN_BUILD_FAISS "Build the Faiss plugin" OFF)
 option(ANN_BUILD_NMSLIB "Build the NMSLIB NSW plugin" OFF)
 option(ANN_BUILD_NSG "Build the ZJULearning NSG plugin" OFF)
 option(ANN_BUILD_FALCONN "Build the FALCONN LSH plugin" OFF)
+option(ANN_BUILD_PYNNDESCENT "Build the PyNNDescent worker plugin" OFF)
 
 if(ANN_BUILD_TESTS)
   enable_testing()
@@ -23,6 +26,7 @@ add_library(ann_core
   src/index.cpp
   src/index_manager.cpp
   src/plugin_registry.cpp
+  src/worker_process.cpp
 )
 add_library(ann::core ALIAS ann_core)
 target_include_directories(ann_core
@@ -30,7 +34,7 @@ target_include_directories(ann_core
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(ann_core PRIVATE ${CMAKE_DL_LIBS})
+target_link_libraries(ann_core PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
 target_compile_options(ann_core PRIVATE -Wall -Wextra -Wpedantic)
 
 add_library(ann_exact_backend STATIC adapters/exact/exact_index.cpp)
@@ -70,6 +74,10 @@ if(ANN_BUILD_FALCONN)
   add_subdirectory(adapters/falconn)
 endif()
 
+if(ANN_BUILD_PYNNDESCENT)
+  add_subdirectory(adapters/pynndescent)
+endif()
+
 if(ANN_BUILD_EXAMPLES)
   add_executable(ann_quickstart examples/quickstart.cpp)
   target_link_libraries(ann_quickstart PRIVATE ann::core)
@@ -80,4 +88,8 @@ if(ANN_BUILD_TESTS)
   target_link_libraries(ann_contract_test PRIVATE ann::core)
   add_test(NAME exact_plugin_contract
            COMMAND ann_contract_test $<TARGET_FILE:ann_plugin_exact>)
+
+  add_executable(ann_worker_process_test tests/worker_process_test.cpp)
+  target_link_libraries(ann_worker_process_test PRIVATE ann::core)
+  add_test(NAME worker_process_contract COMMAND ann_worker_process_test)
 endif()

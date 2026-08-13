@@ -13,7 +13,7 @@ lets another provider be introduced without changing callers.
 | OPQ + IVF-PQ | `OPQ_IVF_PQ` | `faiss` | in-process C++ | implemented |
 | NSW | `NSW` | `nmslib` | in-process C++ | implemented |
 | DiskANN | `DISKANN` | `diskann3` | isolated Rust worker | planned |
-| NN-Descent | `NN_DESCENT` | `pynndescent` | isolated Python worker | planned |
+| NN-Descent | `NN_DESCENT` | `pynndescent` | isolated Python worker | implemented |
 | NSG | `NSG` | `nsg` | in-process C++ | implemented |
 | IVF-RaBitQ | `IVF_RABITQ` | `cuvs_rabitq` | isolated CUDA worker | planned/experimental |
 | LSH | `LSH` | `falconn` | in-process C++ | implemented |
@@ -91,6 +91,33 @@ effective parameter set, fixed seed, and an artifact checksum. Loading validates
 the file and deterministically rebuilds the table, which means load time is
 comparable to build time.
 
+### PyNNDescent / NN-Descent
+
+The adapter supports dense float32 data with squared L2 and cosine distance.
+Negative inner product is deliberately not advertised: PyNNDescent's `dot`
+metric performs angular normalization and therefore is not a maximum inner
+product search. The index is static at the middleware boundary.
+
+Build parameters are `n_neighbors` (the smaller of 30 and `count - 1`),
+`n_trees`, `leaf_size`, `pruning_degree_multiplier` (1.5),
+`diversify_probability` (1.0), `max_candidates`, `n_iters`, `delta` (0.001),
+`n_jobs` (1), `max_rptree_depth` (200), `random_state` (42), `low_memory`
+(`true`), `tree_init` (`true`), and `compressed` (`false`). Query parameter
+`epsilon` defaults to 0.1 and is limited to `[0, 0.5]`.
+
+Each index handle owns one long-lived Python worker. Calls on that handle are
+serialized over a bounded binary protocol, so concurrent search is not
+advertised. The worker maps dense internal rows to explicit 64-bit external
+IDs and the C++ side validates returned counts, IDs, distances, and frame
+sizes.
+
+Artifacts are non-executable ZIP containers with JSON metadata, raw
+little-endian IDs and vectors, and a SHA-256 digest. Loading never unpickles
+data: it validates the complete schema, exact dimensions, metric, parameter
+ranges, member sizes, IDs, vectors, and digest, then rebuilds the index using
+the saved parameter set and random seed. Load time is therefore comparable to
+build time.
+
 ### Faiss / IVF family
 
 All variants accept `nlist` (1024) and `nprobe` (16). `IVF_PQ` additionally
@@ -105,6 +132,6 @@ algorithm, IDs, deletion state, and record counts.
 
 ## Next adapter boundary
 
-The remaining Python, Rust, and CUDA integrations should use a separate worker
-protocol rather than loading their runtimes into `ann_core`. The next vertical
-slice should establish that protocol with PyNNDescent.
+The remaining Rust and CUDA integrations should reuse the worker-process
+boundary rather than loading their runtimes into `ann_core`. The next vertical
+slice should adapt it for DiskANN3's `DataProvider` interface.

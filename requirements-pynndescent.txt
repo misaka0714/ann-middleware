@@ -1,0 +1,3 @@
+# Transitive scientific-computing packages should be locked by the deployment
+# environment for its Python/platform combination.
+pynndescent==0.5.13

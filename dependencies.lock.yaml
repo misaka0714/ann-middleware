@@ -17,7 +17,8 @@ dependencies:
     integration: rust-worker
   pynndescent:
     repository: https://github.com/lmcinnes/pynndescent.git
-    ref: 0.5.13
+    ref: ab65f93d108406444932474bf981de7cee322cde
+    tag: release-0.5.13
     integration: python-worker
   nsg:
     repository: https://github.com/ZJULearning/nsg.git
