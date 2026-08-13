@@ -23,8 +23,8 @@ capability until its contract test passes.
 2. Implemented: Faiss `IVF_FLAT`, `IVF_PQ`, and composed `OPQ_IVF_PQ`.
 3. Implemented: NMSLIB `sw-graph` for static NSW.
 4. Implemented: ZJULearning NSG as a static-index plugin.
-5. Next: FALCONN LSH as a static-index plugin.
-6. PyNNDescent as an isolated Python worker.
+5. Implemented: FALCONN LSH as a static-index plugin.
+6. Next: PyNNDescent as an isolated Python worker.
 7. DiskANN3 as a Rust worker using its `DataProvider` abstraction.
 8. IVF-RaBitQ as an experimental CUDA worker pinned to its dedicated fork branch.
 

@@ -16,7 +16,7 @@ lets another provider be introduced without changing callers.
 | NN-Descent | `NN_DESCENT` | `pynndescent` | isolated Python worker | planned |
 | NSG | `NSG` | `nsg` | in-process C++ | implemented |
 | IVF-RaBitQ | `IVF_RABITQ` | `cuvs_rabitq` | isolated CUDA worker | planned/experimental |
-| LSH | `LSH` | `falconn` | in-process C++ | planned |
+| LSH | `LSH` | `falconn` | in-process C++ | implemented |
 
 ## Implemented parameters
 
@@ -68,6 +68,29 @@ Build parameters are `M` (default 16), `ef_construction` (200), `ef_search`
 hnswlib stores this value on the index, such a query is serialized while
 default-parameter searches remain concurrent.
 
+### FALCONN / LSH
+
+The adapter supports dense float32 data with `hyperplane` and
+`cross_polytope` LSH families. It exposes squared L2 and negative inner
+product directly, and cosine distance by normalizing data and queries. Build
+parameters are `lsh_family`, `k`, `l`, `num_setup_threads`, `seed`,
+`storage_hash_table`, `num_probes`, and `max_num_candidates`.
+Cross-polytope additionally accepts `last_cp_dimension` and `num_rotations`.
+Storage values are `bit_packed_flat` (default), `flat`, `stl`, and
+`linear_probing`.
+
+Queries may override `num_probes` and `max_num_candidates`. FALCONN requires
+at least one probe per table, so `num_probes >= l`; a zero candidate limit in
+the middleware means unlimited. Each search call constructs independent query
+state while sharing the immutable table, allowing concurrent search.
+
+LSH is exposed as a static index with dense 32-bit internal row IDs mapped to
+explicit 64-bit external IDs. Upstream does not serialize constructed tables,
+so the middleware artifact stores the prepared vectors, ID map, complete
+effective parameter set, fixed seed, and an artifact checksum. Loading validates
+the file and deterministically rebuilds the table, which means load time is
+comparable to build time.
+
 ### Faiss / IVF family
 
 All variants accept `nlist` (1024) and `nprobe` (16). `IVF_PQ` additionally
@@ -82,7 +105,6 @@ algorithm, IDs, deletion state, and record counts.
 
 ## Next adapter boundary
 
-The next in-process plugin should cover static FALCONN LSH and reuse the C ABI,
-ID rules, metric conversion, artifact checks, and contract-test harness. Python,
-Rust, and CUDA integrations should use a separate worker protocol rather than
-loading their runtimes into `ann_core`.
+The remaining Python, Rust, and CUDA integrations should use a separate worker
+protocol rather than loading their runtimes into `ann_core`. The next vertical
+slice should establish that protocol with PyNNDescent.

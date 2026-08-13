@@ -14,8 +14,8 @@ contains:
 - a thread-safe in-process index manager;
 - an exact float32 backend used as the correctness oracle;
 - contract tests for build, search, IDs, mutation and persistence;
-- working adapters for NMSLIB NSW, hnswlib HNSW, ZJULearning NSG and the
-  Faiss IVF family;
+- working adapters for NMSLIB NSW, hnswlib HNSW, ZJULearning NSG, FALCONN LSH
+  and the Faiss IVF family;
 - opt-in external dependency builds with exact upstream commit pins.
 
 ## Distance contract
@@ -67,6 +67,10 @@ cmake -S . -B build/nsg \
   -DANN_BUILD_NSG=ON \
   -DANN_NSG_ROOT=/opt/nsg \
   -DANN_NSG_BOOST_ROOT=/opt/boost
+
+cmake -S . -B build/falconn \
+  -DANN_BUILD_FALCONN=ON \
+  -DANN_FALCONN_ROOT=/opt/falconn
 ```
 
 The current Faiss pin requires CMake 3.24 or newer to build Faiss itself.
@@ -80,6 +84,10 @@ checkout whose library has been built under `similarity_search/release`.
 version-specific patch applied, and contain a position-independent
 `libefanna2e_s`. NSG also requires Boost headers and an AVX2-capable x86 CPU,
 as required by upstream.
+
+FALCONN is header-only. `ANN_FALCONN_ROOT` must point to the exact checkout in
+`dependencies.lock.yaml`, including its vendored Eigen and simple-serializer
+headers.
 
 ## Design boundaries
 

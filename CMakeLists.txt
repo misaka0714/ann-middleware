@@ -8,6 +8,7 @@ option(ANN_BUILD_HNSWLIB "Build the hnswlib plugin" OFF)
 option(ANN_BUILD_FAISS "Build the Faiss plugin" OFF)
 option(ANN_BUILD_NMSLIB "Build the NMSLIB NSW plugin" OFF)
 option(ANN_BUILD_NSG "Build the ZJULearning NSG plugin" OFF)
+option(ANN_BUILD_FALCONN "Build the FALCONN LSH plugin" OFF)
 
 if(ANN_BUILD_TESTS)
   enable_testing()
@@ -63,6 +64,10 @@ endif()
 
 if(ANN_BUILD_NSG)
   add_subdirectory(adapters/nsg)
+endif()
+
+if(ANN_BUILD_FALCONN)
+  add_subdirectory(adapters/falconn)
 endif()
 
 if(ANN_BUILD_EXAMPLES)
