@@ -12,6 +12,8 @@ contains:
 - a stable C plugin ABI that does not pass STL objects or C++ exceptions;
 - runtime plugin discovery and implementation routing;
 - a thread-safe in-process index manager;
+- `fvecs`, `bvecs`, and `ivecs` public-dataset readers plus an ANNS benchmark
+  command;
 - an exact float32 backend used as the correctness oracle;
 - contract tests for build, search, IDs, mutation and persistence;
 - working adapters for NMSLIB NSW, hnswlib HNSW, Microsoft DiskANN3,
@@ -40,6 +42,35 @@ cmake --build --preset dev -j
 ctest --preset dev
 ./build/dev/ann_quickstart ./build/dev/libann_exact.so
 ```
+
+## Public dataset benchmark
+
+`ann_benchmark` reads the conventional ANN benchmark formats directly. For
+example, after extracting GIST1M:
+
+```bash
+./build/hnsw/ann_benchmark \
+  --plugin ./build/hnsw/libann_hnswlib.so \
+  --implementation hnswlib \
+  --algorithm HNSW \
+  --base /data/gist/gist_base.fvecs \
+  --query /data/gist/gist_query.fvecs \
+  --ground-truth /data/gist/gist_groundtruth.ivecs \
+  --k 10 \
+  --build-param M=32 \
+  --build-param ef_construction=200 \
+  --query-param ef_search=100 \
+  --output gist-hnsw.json
+```
+
+The JSON report contains Recall@K, build/search time, QPS, P50/P95/P99 query
+latency, and backend-reported resident bytes. Use `--base-limit` and
+`--query-limit` for smoke runs. A base prefix is not compatible with the
+original full-dataset ground truth, so Recall@K from such a base-limited run is
+only diagnostic.
+
+See [docs/datasets.md](docs/datasets.md) for format, memory, metric, and
+benchmark details.
 
 External adapters are disabled by default and never download dependencies during
 configuration. Enable them only after providing a reviewed local dependency:

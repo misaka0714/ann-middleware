@@ -6,6 +6,7 @@ find_package(Threads REQUIRED)
 
 option(ANN_BUILD_TESTS "Build contract tests" ON)
 option(ANN_BUILD_EXAMPLES "Build examples" ON)
+option(ANN_BUILD_TOOLS "Build command-line tools" ON)
 option(ANN_BUILD_HNSWLIB "Build the hnswlib plugin" OFF)
 option(ANN_BUILD_FAISS "Build the Faiss plugin" OFF)
 option(ANN_BUILD_NMSLIB "Build the NMSLIB NSW plugin" OFF)
@@ -24,6 +25,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 add_library(ann_core
+  src/benchmark.cpp
+  src/dataset.cpp
   src/index.cpp
   src/index_manager.cpp
   src/plugin_registry.cpp
@@ -88,6 +91,12 @@ if(ANN_BUILD_EXAMPLES)
   target_link_libraries(ann_quickstart PRIVATE ann::core)
 endif()
 
+if(ANN_BUILD_TOOLS)
+  add_executable(ann_benchmark tools/benchmark.cpp)
+  target_link_libraries(ann_benchmark PRIVATE ann::core)
+  target_compile_options(ann_benchmark PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 if(ANN_BUILD_TESTS)
   add_executable(ann_contract_test tests/contract_test.cpp)
   target_link_libraries(ann_contract_test PRIVATE ann::core)
@@ -97,4 +106,18 @@ if(ANN_BUILD_TESTS)
   add_executable(ann_worker_process_test tests/worker_process_test.cpp)
   target_link_libraries(ann_worker_process_test PRIVATE ann::core)
   add_test(NAME worker_process_contract COMMAND ann_worker_process_test)
+
+  add_executable(ann_dataset_test tests/dataset_test.cpp)
+  target_link_libraries(ann_dataset_test PRIVATE ann::core)
+  add_test(NAME dataset_formats_and_recall COMMAND ann_dataset_test)
+
+  if(ANN_BUILD_TOOLS)
+    add_executable(ann_benchmark_cli_test tests/benchmark_cli_test.cpp)
+    target_compile_options(ann_benchmark_cli_test PRIVATE
+                           -Wall -Wextra -Wpedantic)
+    add_test(NAME benchmark_cli_end_to_end
+             COMMAND ann_benchmark_cli_test
+                     $<TARGET_FILE:ann_benchmark>
+                     $<TARGET_FILE:ann_plugin_exact>)
+  endif()
 endif()
