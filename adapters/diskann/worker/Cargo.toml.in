@@ -1,0 +1,15 @@
+[package]
+name = "ann-diskann-worker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "ann-diskann-worker"
+path = "@ANN_DISKANN_WORKER_SOURCE@"
+
+[dependencies]
+diskann = { path = "@ANN_DISKANN_ROOT@/diskann" }
+diskann-inmem = { path = "@ANN_DISKANN_ROOT@/diskann-inmem" }
+diskann-vector = { path = "@ANN_DISKANN_ROOT@/diskann-vector" }
+tokio = { version = "1.48.0", features = ["rt-multi-thread"] }

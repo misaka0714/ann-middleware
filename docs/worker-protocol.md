@@ -23,10 +23,11 @@ the host.
 ## Lifecycle and concurrency
 
 One index handle owns one worker for its full lifetime. Requests on that handle
-are serialized because they share a stream and PyNNDescent query state. Closing
-the handle closes the socket, waits briefly for a clean worker exit, sends
-`SIGTERM` if needed, and finally uses `SIGKILL` only as a bounded cleanup
-fallback.
+are serialized because they share a stream and backend state. PyNNDescent uses
+commands for hello, build, search, save, and load. DiskANN3 adds add, upsert,
+and remove commands while keeping the same outer framing. Closing the handle
+closes the socket, waits briefly for a clean worker exit, sends `SIGTERM` if
+needed, and finally uses `SIGKILL` only as a bounded cleanup fallback.
 
 The transport is intentionally runtime-neutral. Commands and metadata schemas
 belong to each adapter, while process creation, exact reads/writes, failure

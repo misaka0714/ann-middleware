@@ -12,6 +12,7 @@ option(ANN_BUILD_NMSLIB "Build the NMSLIB NSW plugin" OFF)
 option(ANN_BUILD_NSG "Build the ZJULearning NSG plugin" OFF)
 option(ANN_BUILD_FALCONN "Build the FALCONN LSH plugin" OFF)
 option(ANN_BUILD_PYNNDESCENT "Build the PyNNDescent worker plugin" OFF)
+option(ANN_BUILD_DISKANN "Build the DiskANN3 Rust worker plugin" OFF)
 
 if(ANN_BUILD_TESTS)
   enable_testing()
@@ -76,6 +77,10 @@ endif()
 
 if(ANN_BUILD_PYNNDESCENT)
   add_subdirectory(adapters/pynndescent)
+endif()
+
+if(ANN_BUILD_DISKANN)
+  add_subdirectory(adapters/diskann)
 endif()
 
 if(ANN_BUILD_EXAMPLES)

@@ -12,7 +12,7 @@ lets another provider be introduced without changing callers.
 | IVF-PQ | `IVF_PQ` | `faiss` | in-process C++ | implemented |
 | OPQ + IVF-PQ | `OPQ_IVF_PQ` | `faiss` | in-process C++ | implemented |
 | NSW | `NSW` | `nmslib` | in-process C++ | implemented |
-| DiskANN | `DISKANN` | `diskann3` | isolated Rust worker | planned |
+| DiskANN | `DISKANN` | `diskann3` | isolated Rust worker | implemented |
 | NN-Descent | `NN_DESCENT` | `pynndescent` | isolated Python worker | implemented |
 | NSG | `NSG` | `nsg` | in-process C++ | implemented |
 | IVF-RaBitQ | `IVF_RABITQ` | `cuvs_rabitq` | isolated CUDA worker | planned/experimental |
@@ -118,6 +118,39 @@ ranges, member sizes, IDs, vectors, and digest, then rebuilds the index using
 the saved parameter set and random seed. Load time is therefore comparable to
 build time.
 
+### Microsoft DiskANN3 / DiskANN
+
+The adapter uses the Rust DiskANN3 rewrite and its official
+`diskann-inmem::Provider`; it does not use the legacy `cpp_main` code. It
+supports dense float32 squared L2, cosine distance, and negative inner product.
+The worker recomputes canonical distances for the approximate candidates so
+all results obey the middleware's smaller-is-closer contract.
+
+Build parameters are `R` (the smaller of 32 and `count - 1`), `max_degree`
+(ceil(`1.3 * R`)), `L_build` (max(50, `R`)), `L_search` (max(50, `R`)),
+`beam_width` (1), `alpha` (1.2), and `max_vectors` (the build row count).
+`max_degree` must be at least `R`; callers that need later additions must set
+`max_vectors` above the initial count. `delete_search_l` and
+`delete_search_k` control the visited-and-top-k graph repair used for in-place
+deletion. Queries may override `L_search` and `beam_width`, with
+`L_search >= k`. The adapter bounds graph degree at 1,000,000, search lists at
+10,000,000, and beam width at 1,000,000 before the worker allocates memory.
+
+Build, search, add, upsert, remove, save, and load are implemented. Each index
+handle owns a serialized Rust worker, so concurrent search is deliberately not
+advertised even though the underlying provider supports concurrency. External
+64-bit IDs remain distinct from DiskANN3's internal 32-bit slots. The provider
+uses one frozen navigation point; the worker compensates for it when applying
+the public `k` result limit.
+
+The upstream in-memory provider currently describes itself as ephemeral and
+does not expose native save/load. The middleware therefore writes a
+non-executable, fixed-width artifact containing the exact upstream commit,
+dimension, metric, effective parameters, active IDs/vectors, deletion count,
+and a checksum. Publication is an atomic rename. Load validates sizes,
+overflow, fields, IDs, finite vectors, cosine invariants, and checksum before
+rebuilding a replacement index; a failed load leaves the current index intact.
+
 ### Faiss / IVF family
 
 All variants accept `nlist` (1024) and `nprobe` (16). `IVF_PQ` additionally
@@ -132,6 +165,6 @@ algorithm, IDs, deletion state, and record counts.
 
 ## Next adapter boundary
 
-The remaining Rust and CUDA integrations should reuse the worker-process
-boundary rather than loading their runtimes into `ann_core`. The next vertical
-slice should adapt it for DiskANN3's `DataProvider` interface.
+The remaining CUDA integration should reuse the worker-process boundary rather
+than loading its runtime into `ann_core`. The next vertical slice is the
+experimental IVF-RaBitQ adapter.

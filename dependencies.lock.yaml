@@ -13,7 +13,8 @@ dependencies:
     tag: v0.8.0
   diskann3:
     repository: https://github.com/microsoft/DiskANN.git
-    ref: main
+    ref: 2bb3a533e41e409c23694502b8d7198e58d088ed
+    version: 0.55.0
     integration: rust-worker
   pynndescent:
     repository: https://github.com/lmcinnes/pynndescent.git

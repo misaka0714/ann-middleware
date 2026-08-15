@@ -25,8 +25,10 @@ capability until its contract test passes.
 4. Implemented: ZJULearning NSG as a static-index plugin.
 5. Implemented: FALCONN LSH as a static-index plugin.
 6. Implemented: PyNNDescent as an isolated Python worker.
-7. Next: DiskANN3 as a Rust worker using its `DataProvider` abstraction.
-8. IVF-RaBitQ as an experimental CUDA worker pinned to its dedicated fork branch.
+7. Implemented: Microsoft DiskANN3 using its in-memory `DataProvider` behind a
+   Rust worker.
+8. Next: IVF-RaBitQ as an experimental CUDA worker pinned to its dedicated fork
+   branch.
 
 ## Artifact layout
 
