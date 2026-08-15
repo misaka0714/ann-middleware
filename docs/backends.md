@@ -15,7 +15,7 @@ lets another provider be introduced without changing callers.
 | DiskANN | `DISKANN` | `diskann3` | isolated Rust worker | implemented |
 | NN-Descent | `NN_DESCENT` | `pynndescent` | isolated Python worker | implemented |
 | NSG | `NSG` | `nsg` | in-process C++ | implemented |
-| IVF-RaBitQ | `IVF_RABITQ` | `cuvs_rabitq` | isolated CUDA worker | planned/experimental |
+| IVF-RaBitQ | `IVF_RABITQ` | `cuvs_rabitq` | isolated CUDA worker | implemented/experimental |
 | LSH | `LSH` | `falconn` | in-process C++ | implemented |
 
 ## Implemented parameters
@@ -151,6 +151,48 @@ and a checksum. Publication is an atomic rename. Load validates sizes,
 overflow, fields, IDs, finite vectors, cosine invariants, and checksum before
 rebuilding a replacement index; a failed load leaves the current index intact.
 
+### cuVS / IVF-RaBitQ
+
+The experimental adapter uses the dedicated `cuvs_ivf_rabitq` branch at the
+exact commit in `dependencies.lock.yaml`. Because that branch itself follows
+RAPIDS `main`, configuration also verifies the exact RAFT and RMM commits listed
+as locked build dependencies. It supports dense float32 squared L2 on a
+selected CUDA device. Other metrics are not advertised because the pinned
+upstream build path currently trains balanced k-means with squared L2
+unconditionally.
+
+Build parameters are `n_lists` (the smaller of 1024 and at least one list per
+128 input rows), `bits_per_dim` (3, supported range 1 through 9),
+`kmeans_n_iters` (20), `max_train_points_per_cluster` (256),
+`fast_quantize` (`true`), `streaming_batch_size` (100000), and
+`force_streaming` (`false`). `n_lists` cannot exceed the input row count. Query
+parameters are `n_probes` (the smaller of 20 and `n_lists`) and `mode`, one of
+`lut16`, `lut32`, `quant4` (default), or `quant8`.
+
+The pinned implementation stores source positions as unsigned 32-bit PIDs, so
+one index is limited to 4,294,967,295 vectors even though external IDs remain
+signed 64-bit values.
+
+Each index handle owns a long-lived worker bound to `IndexSpec.device_id`.
+CUDA, RAFT, RMM, and cuVS stay outside the middleware host process, and calls
+on one handle are serialized. The worker copies strided host queries into
+device memory, maps cuVS row positions back to caller-provided 64-bit IDs, and
+pads requests where `k` exceeds the collection with `-1` and positive
+infinity. Results are sorted by distance in the worker because the upstream
+selection call does not promise sorted output. Upstream does not expose a resident-memory accessor, so
+`resident_bytes` is reported as unknown (`0`) rather than estimated.
+
+Save/load uses the native cuVS index plus an `.annmeta` sidecar. The sidecar
+pins the upstream identity and stores dimension, metric, IVF/quantization
+settings, external IDs, the native file size and checksums. Load validates both
+files before replacing a live index; dimension, metric, or upstream revision
+mismatches fail as preconditions, while corruption is reported as an I/O
+error. The pinned branch requires a native serialize/deserialize pass before a
+new index is searchable, and cannot reliably serialize that transposed form a
+second time. The worker hides both constraints by retaining a private managed
+copy of the canonical native artifact; repeated save/load cycles therefore use
+the same validated representation.
+
 ### Faiss / IVF family
 
 All variants accept `nlist` (1024) and `nprobe` (16). `IVF_PQ` additionally
@@ -163,8 +205,8 @@ to the public smaller-is-closer distance contract. Persistence uses a native
 backend index plus an `.annmeta` sidecar; loading validates dimensions, metric,
 algorithm, IDs, deletion state, and record counts.
 
-## Next adapter boundary
+## Adapter coverage
 
-The remaining CUDA integration should reuse the worker-process boundary rather
-than loading its runtime into `ann_core`. The next vertical slice is the
-experimental IVF-RaBitQ adapter.
+All algorithm families in the initial repository list now have an adapter.
+IVF-RaBitQ remains explicitly experimental because it tracks a dedicated cuVS
+development branch rather than a released upstream API.

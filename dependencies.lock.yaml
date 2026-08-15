@@ -33,9 +33,18 @@ dependencies:
     tag: v1.14.1
   cuvs_rabitq:
     repository: https://github.com/Stardust-SJF/cuvs_rabitq.git
-    ref: cuvs_ivf_rabitq
+    ref: 90eaea0c7991f31b6130e28fe824e78b410e44fc
+    branch: cuvs_ivf_rabitq
+    version: 26.08.00
     integration: cuda-worker
     stability: experimental
+    build_dependencies:
+      raft:
+        repository: https://github.com/rapidsai/raft.git
+        ref: fb888ca36a13159955e27e5bf8b15718a831611e
+      rmm:
+        repository: https://github.com/rapidsai/rmm.git
+        ref: f2a7674d2dbde5a1886183a98623e3fb0930b36b
   falconn:
     repository: https://github.com/FALCONN-LIB/FALCONN.git
     ref: a4c0288edb2575b0306c5f6b4ab1f559b1e272a4

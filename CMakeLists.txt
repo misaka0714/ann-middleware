@@ -14,6 +14,7 @@ option(ANN_BUILD_NSG "Build the ZJULearning NSG plugin" OFF)
 option(ANN_BUILD_FALCONN "Build the FALCONN LSH plugin" OFF)
 option(ANN_BUILD_PYNNDESCENT "Build the PyNNDescent worker plugin" OFF)
 option(ANN_BUILD_DISKANN "Build the DiskANN3 Rust worker plugin" OFF)
+option(ANN_BUILD_CUVS_RABITQ "Build the cuVS IVF-RaBitQ CUDA worker plugin" OFF)
 
 if(ANN_BUILD_TESTS)
   enable_testing()
@@ -84,6 +85,10 @@ endif()
 
 if(ANN_BUILD_DISKANN)
   add_subdirectory(adapters/diskann)
+endif()
+
+if(ANN_BUILD_CUVS_RABITQ)
+  add_subdirectory(adapters/cuvs_rabitq)
 endif()
 
 if(ANN_BUILD_EXAMPLES)

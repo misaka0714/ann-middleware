@@ -27,8 +27,8 @@ capability until its contract test passes.
 6. Implemented: PyNNDescent as an isolated Python worker.
 7. Implemented: Microsoft DiskANN3 using its in-memory `DataProvider` behind a
    Rust worker.
-8. Next: IVF-RaBitQ as an experimental CUDA worker pinned to its dedicated fork
-   branch.
+8. Implemented: IVF-RaBitQ as an experimental CUDA worker pinned to its
+   dedicated fork branch, with external-ID mapping and checked persistence.
 
 ## Artifact layout
 

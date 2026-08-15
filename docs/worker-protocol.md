@@ -25,8 +25,14 @@ the host.
 One index handle owns one worker for its full lifetime. Requests on that handle
 are serialized because they share a stream and backend state. PyNNDescent uses
 commands for hello, build, search, save, and load. DiskANN3 adds add, upsert,
-and remove commands while keeping the same outer framing. Closing the handle
-closes the socket, waits briefly for a clean worker exit, sends `SIGTERM` if
+and remove commands while keeping the same outer framing. cuVS RaBitQ uses the
+five static-index commands and starts its worker with a validated CUDA device
+ID; the worker duplicates the protocol socket and redirects ordinary standard
+output to standard error before initializing CUDA, preventing upstream output
+from corrupting binary frames. It also owns the private canonical index file
+required by the experimental upstream serialization layout and removes that
+file when the state is replaced or the worker exits. Closing the handle closes the socket, waits
+briefly for a clean worker exit, sends `SIGTERM` if
 needed, and finally uses `SIGKILL` only as a bounded cleanup fallback.
 
 The transport is intentionally runtime-neutral. Commands and metadata schemas
